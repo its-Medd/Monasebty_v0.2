@@ -63,6 +63,15 @@ jobs:
               });
             }
 
+            if (context.payload.repository.has_issues === false) {
+              core.info('GitHub Issues is disabled. Skipping issue sync.');
+              await core.summary
+                .addHeading('CodeQL report')
+                .addRaw(`Found ${alerts.length} open alerts across ${grouped.size} rules. GitHub Issues is disabled, so issue sync was skipped.`)
+                .write();
+              return;
+            }
+
             // 3. Fetch existing open issues managed by this workflow
             const existingIssues = await github.paginate(github.rest.issues.listForRepo, {
               owner,
